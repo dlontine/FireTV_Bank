@@ -1,0 +1,6 @@
+{
+  "name": "BANK: Fire TV Edition",
+  "description": "A 10-foot living-room dice game built for Fire TV and desktop browsers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

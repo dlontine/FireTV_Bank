@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BANK — Fire TV Edition</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-border: #24324f;
+    --accent: #38bdf8;
+    --gold: #facc15;
+    --safe: #22c55e;
+    --danger: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Focus ring optimized for 10-foot TV viewing */
+  .focusable {
+    outline: none;
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .focused {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35);
+    transform: scale(1.03);
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    flex: 1;
+    padding: 28px 36px;
+    flex-direction: column;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* Setup Screen */
+  #setupScreen {
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+  }
+  .setup-card {
+    background: var(--panel);
+    border: 2px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 36px 44px;
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .title-lg {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    margin: 0;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin: -14px 0 6px;
+    font-size: 1.15rem;
+  }
+  .setup-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.03);
+    padding: 18px 24px;
+    border-radius: 14px;
+    border: 2px solid var(--panel-border);
+  }
+  .setup-label {
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .setup-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 120px;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: #0b1120;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    padding: 18px 28px;
+    font-size: 1.6rem;
+    font-weight: 900;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-secondary {
+    background: #1e293b;
+    color: var(--text);
+    border: 3px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 14px 22px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Main Game Layout */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .badge {
+    background: var(--panel);
+    border: 2px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .phase-safe {
+    border-color: var(--safe);
+    color: #86efac;
+  }
+  .phase-danger {
+    border-color: var(--danger);
+    color: #fca5a5;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Center Stage */
+  .stage {
+    background: var(--panel);
+    border: 2px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pot-label {
+    font-size: 1.25rem;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    font-weight: 700;
+  }
+  .pot-value {
+    font-size: 5.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin: 6px 0;
+    text-shadow: 0 4px 24px rgba(250, 204, 21, 0.25);
+  }
+  .turn-banner {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .dice-row {
+    display: flex;
+    gap: 36px;
+    margin: 14px 0;
+  }
+  .die {
+    width: 132px;
+    height: 132px;
+    background: #f8fafc;
+    color: #0b1120;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4.8rem;
+    font-weight: 900;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .die.rolling {
+    animation: wobble 0.28s linear infinite;
+  }
+  @keyframes wobble {
+    0% { transform: rotate(-6deg) scale(0.95); }
+    50% { transform: rotate(6deg) scale(1.04); }
+    100% { transform: rotate(-6deg) scale(0.95); }
+  }
+
+  .event-msg {
+    font-size: 1.75rem;
+    font-weight: 800;
+    min-height: 2.2rem;
+    text-align: center;
+  }
+  .msg-bust { color: var(--danger); }
+  .msg-double { color: #c084fc; }
+  .msg-seven { color: var(--safe); }
+
+  .controls-bar {
+    display: flex;
+    gap: 24px;
+    font-size: 1.15rem;
+    color: var(--muted);
+    background: rgba(0,0,0,0.25);
+    padding: 12px 24px;
+    border-radius: 12px;
+  }
+  .key-pill {
+    display: inline-block;
+    background: #334155;
+    color: #fff;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    background: var(--panel);
+    border: 2px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .sb-header {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .player-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 2px solid transparent;
+  }
+  .player-row.active-roller {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+  }
+  .player-row.banked {
+    opacity: 0.55;
+  }
+  .p-name {
+    font-size: 1.45rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .p-status {
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  .status-in { background: rgba(34,197,94,0.2); color: #86efac; }
+  .status-banked { background: rgba(250,204,21,0.2); color: var(--gold); }
+  .p-score {
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  /* Overlay Modal (Bank Picker & Game Over) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 18, 0.86);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 32px;
+    z-index: 20;
+  }
+  .overlay.active {
+    display: flex;
+  }
+  .modal {
+    background: var(--panel);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 32px 36px;
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .modal h2 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--gold);
+    text-align: center;
+  }
+  .bank-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .bank-item {
+    background: #1e293b;
+    border: 3px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bank-item.selected {
+    background: rgba(250, 204, 21, 0.18);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+  <!-- SETUP SCREEN -->
+  <div id="setupScreen" class="screen active">
+    <div class="setup-card">
+      <h1 class="title-lg">BANK</h1>
+      <p class="subtitle">Fire TV Dice Game</p>
+
+      <div class="setup-row focusable" data-setup-idx="0">
+        <span class="setup-label">Players (D-Pad Left / Right)</span>
+        <span class="setup-value" id="setupPlayersVal">4 Players</span>
+      </div>
+
+      <div class="setup-row focusable" data-setup-idx="1">
+        <span class="setup-label">Rounds (D-Pad Left / Right)</span>
+        <span class="setup-value" id="setupRoundsVal">10 Rounds</span>
+      </div>
+
+      <div class="btn-primary focusable" data-setup-idx="2">
+        Start Game (Enter / Select)
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" class="screen">
+    <div class="top-bar">
+      <div class="badge" id="roundBadge">ROUND 1 / 10</div>
+      <div class="badge" id="rollBadge">ROLL 0</div>
+      <div class="badge phase-safe" id="phaseBadge">SAFE PHASE (Rolls 1–3)</div>
+    </div>
+
+    <div class="game-grid">
+      <div class="stage">
+        <div class="pot-label">SHARED POT</div>
+        <div class="pot-value" id="potValue">0</div>
+        <div class="turn-banner" id="turnBanner">Player 1 to Roll</div>
+
+        <div class="dice-row">
+          <div class="die" id="die1">–</div>
+          <div class="die" id="die2">–</div>
+        </div>
+
+        <div class="event-msg" id="eventMsg">Press Play / Space to roll</div>
+
+        <div class="controls-bar">
+          <div><span class="key-pill">▶ / Space</span>Roll Dice</div>
+          <div><span class="key-pill">OK / Enter</span>Bank Players</div>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="sb-header">SCOREBOARD</div>
+        <div id="scoreboardList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANK OVERLAY -->
+  <div id="bankOverlay" class="overlay">
+    <div class="modal">
+      <h2 id="bankModalTitle">Bank 0 Points</h2>
+      <div style="text-align:center; color:var(--muted); font-size:1.1rem;">
+        Toggle players with OK/Enter, then select Confirm
+      </div>
+      <div class="bank-list" id="bankList"></div>
+      <div class="btn-primary focusable" id="bankConfirmBtn">Confirm Bank</div>
+      <div class="btn-secondary focusable" id="bankCancelBtn">Cancel (Back / Esc)</div>
+    </div>
+  </div>
+
+  <!-- GAME OVER OVERLAY -->
+  <div id="gameOverOverlay" class="overlay">
+    <div class="modal">
+      <h2>GAME OVER</h2>
+      <div id="finalResults" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div class="btn-primary focusable" id="playAgainBtn">Play Again (Enter)</div>
+    </div>
+  </div>
+
+<script>
+  const state = {
+    mode: "SETUP", // SETUP | PLAYING | BANKING | GAMEOVER
+    setupFocus: 2,
+    playerCount: 4,
+    totalRounds: 10,
+    round: 1,
+    rollCount: 0,
+    pot: 0,
+    rollerIndex: 0,
+    rolling: false,
+    players: [],
+    // Banking overlay state
+    bankOptions: [], // indices of players still active
+    bankSelected: new Set(),
+    bankFocus: 0 // 0..bankOptions.length-1 = players, length = confirm, length+1 = cancel
+  };
+
+  // Elements
+  const setupScreen = document.getElementById("setupScreen");
+  const gameScreen = document.getElementById("gameScreen");
+  const bankOverlay = document.getElementById("bankOverlay");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
+
+  const setupPlayersVal = document.getElementById("setupPlayersVal");
+  const setupRoundsVal = document.getElementById("setupRoundsVal");
+  const roundBadge = document.getElementById("roundBadge");
+  const rollBadge = document.getElementById("rollBadge");
+  const phaseBadge = document.getElementById("phaseBadge");
+  const potValue = document.getElementById("potValue");
+  const turnBanner = document.getElementById("turnBanner");
+  const die1El = document.getElementById("die1");
+  const die2El = document.getElementById("die2");
+  const eventMsg = document.getElementById("eventMsg");
+  const scoreboardList = document.getElementById("scoreboardList");
+  const bankModalTitle = document.getElementById("bankModalTitle");
+  const bankList = document.getElementById("bankList");
+  const bankConfirmBtn = document.getElementById("bankConfirmBtn");
+  const bankCancelBtn = document.getElementById("bankCancelBtn");
+  const finalResults = document.getElementById("finalResults");
+  const playAgainBtn = document.getElementById("playAgainBtn");
+
+  function renderSetup() {
+    setupPlayersVal.textContent = `${state.playerCount} Players`;
+    setupRoundsVal.textContent = `${state.totalRounds} Rounds`;
+    document.querySelectorAll("[data-setup-idx]").forEach(el => {
+      el.classList.toggle("focused", Number(el.dataset.setupIdx) === state.setupFocus);
+    });
+  }
+
+  function startGame() {
+    state.players = Array.from({ length: state.playerCount }, (_, i) => ({
+      name: `Player ${i + 1}`,
+      score: 0,
+      banked: false
+    }));
+    state.round = 1;
+    state.rollCount = 0;
+    state.pot = 0;
+    state.rollerIndex = 0;
+    state.rolling = false;
+    state.mode = "PLAYING";
+
+    setupScreen.classList.remove("active");
+    gameOverOverlay.classList.remove("active");
+    gameScreen.classList.add("active");
+    die1El.textContent = "–";
+    die2El.textContent = "–";
+    setMessage("Press Play / Space to roll", "");
+    renderGame();
+  }
+
+  function setMessage(text, cls) {
+    eventMsg.textContent = text;
+    eventMsg.className = "event-msg" + (cls ? " " + cls : "");
+  }
+
+  function renderGame() {
+    roundBadge.textContent = `ROUND ${state.round} / ${state.totalRounds}`;
+    rollBadge.textContent = `ROLL ${state.rollCount}`;
+
+    if (state.rollCount < 3) {
+      phaseBadge.textContent = `SAFE PHASE (7 = +70)`;
+      phaseBadge.className = "badge phase-safe";
+    } else {
+      phaseBadge.textContent = `DANGER PHASE (7 = BUST, Doubles = 2×)`;
+      phaseBadge.className = "badge phase-danger";
+    }
+
+    potValue.textContent = state.pot;
+    const roller = state.players[state.rollerIndex];
+    turnBanner.textContent = roller ? `${roller.name} to Roll` : "";
+
+    scoreboardList.innerHTML = "";
+    state.players.forEach((p, idx) => {
+      const row = document.createElement("div");
+      row.className = "player-row" +
+        (idx === state.rollerIndex && !p.banked ? " active-roller" : "") +
+        (p.banked ? " banked" : "");
+      row.innerHTML = `
+        <div class="p-name">
+          <span>${p.name}</span>
+          <span class="p-status ${p.banked ? "status-banked" : "status-in"}">
+            ${p.banked ? "BANKED" : "IN"}
+          </span>
+        </div>
+        <div class="p-score">${p.score}</div>
+      `;
+      scoreboardList.appendChild(row);
+    });
+  }
+
+  function advanceRoller() {
+    const activeIndices = state.players
+      .map((p, i) => (p.banked ? -1 : i))
+      .filter(i => i !== -1);
+    if (activeIndices.length === 0) {
+      endRound("Everyone banked!");
+      return;
+    }
+    let next = (state.rollerIndex + 1) % state.players.length;
+    while (state.players[next].banked) {
+      next = (next + 1) % state.players.length;
+    }
+    state.rollerIndex = next;
+  }
+
+  function endRound(reason) {
+    setMessage(reason, state.pot === 0 ? "msg-bust" : "msg-seven");
+    if (state.round >= state.totalRounds) {
+      state.mode = "GAMEOVER";
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      finalResults.innerHTML = sorted.map((p, i) => `
+        <div class="player-row" style="background:rgba(255,255,255,0.05);">
+          <div class="p-name">${i === 0 ? "👑 " : ""}${p.name}</div>
+          <div class="p-score">${p.score}</div>
+        </div>
+      `).join("");
+      playAgainBtn.classList.add("focused");
+      gameOverOverlay.classList.add("active");
+      return;
+    }
+    state.round += 1;
+    state.rollCount = 0;
+    state.pot = 0;
+    state.players.forEach(p => (p.banked = false));
+    state.rollerIndex = (state.round - 1) % state.players.length;
+    renderGame();
+  }
+
+  function rollDice() {
+    if (state.mode !== "PLAYING" || state.rolling) return;
+    state.rolling = true;
+    die1El.classList.add("rolling");
+    die2El.classList.add("rolling");
+
+    let ticks = 0;
+    const anim = setInterval(() => {
+      die1El.textContent = 1 + Math.floor(Math.random() * 6);
+      die2El.textContent = 1 + Math.floor(Math.random() * 6);
+      ticks++;
+      if (ticks >= 7) {
+        clearInterval(anim);
+        die1El.classList.remove("rolling");
+        die2El.classList.remove("rolling");
+        state.rolling = false;
+
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        die1El.textContent = d1;
+        die2El.textContent = d2;
+
+        const sum = d1 + d2;
+        const isSeven = sum === 7;
+        const isDouble = d1 === d2;
+        state.rollCount += 1;
+
+        if (state.rollCount <= 3) {
+          if (isSeven) {
+            state.pot += 70;
+            setMessage(`SAFE 7! +70 to the pot!`, "msg-seven");
+          } else {
+            state.pot += sum;
+            setMessage(`Rolled ${d1} + ${d2} (+${sum})`, "");
+          }
+          advanceRoller();
+          renderGame();
+        } else {
+          if (isSeven) {
+            state.pot = 0;
+            renderGame();
+            endRound(`BUST! Rolled 7 — Round Over`);
+          } else if (isDouble) {
+            state.pot *= 2;
+            setMessage(`DOUBLES! Pot doubled to ${state.pot}!`, "msg-double");
+            advanceRoller();
+            renderGame();
+          } else {
+            state.pot += sum;
+            setMessage(`Rolled ${d1} + ${d2} (+${sum})`, "");
+            advanceRoller();
+            renderGame();
+          }
+        }
+      }
+    }, 50);
+  }
+
+  function openBankModal() {
+    if (state.mode !== "PLAYING" || state.rolling || state.pot === 0) return;
+    const active = state.players
+      .map((p, i) => (p.banked ? -1 : i))
+      .filter(i => i !== -1);
+    if (active.length === 0) return;
+
+    state.mode = "BANKING";
+    state.bankOptions = active;
+    state.bankSelected = new Set([state.rollerIndex]); // pre-select current roller
+    if (state.players[state.rollerIndex].banked) {
+      state.bankSelected = new Set([active[0]]);
+    }
+    state.bankFocus = 0;
+    bankModalTitle.textContent = `Bank ${state.pot} Points`;
+    bankOverlay.classList.add("active");
+    renderBankModal();
+  }
+
+  function renderBankModal() {
+    bankList.innerHTML = "";
+    state.bankOptions.forEach((pIdx, optIdx) => {
+      const p = state.players[pIdx];
+      const item = document.createElement("div");
+      item.className = "bank-item focusable" +
+        (state.bankSelected.has(pIdx) ? " selected" : "") +
+        (state.bankFocus === optIdx ? " focused" : "");
+      item.innerHTML = `
+        <span>${p.name}</span>
+        <span>${state.bankSelected.has(pIdx) ? "✓" : ""}</span>
+      `;
+      bankList.appendChild(item);
+    });
+    const confirmIdx = state.bankOptions.length;
+    const cancelIdx = confirmIdx + 1;
+    bankConfirmBtn.classList.toggle("focused", state.bankFocus === confirmIdx);
+    bankCancelBtn.classList.toggle("focused", state.bankFocus === cancelIdx);
+  }
+
+  function closeBankModal() {
+    bankOverlay.classList.remove("active");
+    state.mode = "PLAYING";
+    renderGame();
+  }
+
+  function confirmBank() {
+    state.bankSelected.forEach(pIdx => {
+      state.players[pIdx].score += state.pot;
+      state.players[pIdx].banked = true;
+    });
+    bankOverlay.classList.remove("active");
+    state.mode = "PLAYING";
+    const stillIn = state.players.some(p => !p.banked);
+    if (!stillIn) {
+      endRound(`All players banked ${state.pot}!`);
+    } else {
+      if (state.players[state.rollerIndex].banked) {
+        advanceRoller();
+      }
+      setMessage(`Banked ${state.bankSelected.size} player(s) for +${state.pot}!`, "msg-seven");
+      renderGame();
+    }
+  }
+
+  // Unified input handler (callable by Android WebView JS bridge or browser keydown)
+  window.fireTvKey = function(action) {
+    if (state.mode === "SETUP") {
+      if (action === "UP") state.setupFocus = Math.max(0, state.setupFocus - 1);
+      if (action === "DOWN") state.setupFocus = Math.min(2, state.setupFocus + 1);
+      if (action === "LEFT") {
+        if (state.setupFocus === 0) state.playerCount = Math.max(2, state.playerCount - 1);
+        if (state.setupFocus === 1) state.totalRounds = Math.max(5, state.totalRounds - 5);
+      }
+      if (action === "RIGHT") {
+        if (state.setupFocus === 0) state.playerCount = Math.min(8, state.playerCount + 1);
+        if (state.setupFocus === 1) state.totalRounds = Math.min(20, state.totalRounds + 5);
+      }
+      if (action === "SELECT" && state.setupFocus === 2) {
+        startGame();
+        return;
+      }
+      renderSetup();
+      return;
+    }
+
+    if (state.mode === "PLAYING") {
+      if (action === "PLAY") rollDice();
+      if (action === "SELECT") openBankModal();
+      return;
+    }
+
+    if (state.mode === "BANKING") {
+      const totalItems = state.bankOptions.length + 2;
+      if (action === "DOWN" || action === "RIGHT") {
+        state.bankFocus = (state.bankFocus + 1) % totalItems;
+      }
+      if (action === "UP" || action === "LEFT") {
+        state.bankFocus = (state.bankFocus - 1 + totalItems) % totalItems;
+      }
+      if (action === "BACK") {
+        closeBankModal();
+        return;
+      }
+      if (action === "PLAY") {
+        confirmBank();
+        return;
+      }
+      if (action === "SELECT") {
+        const confirmIdx = state.bankOptions.length;
+        const cancelIdx = confirmIdx + 1;
+        if (state.bankFocus < confirmIdx) {
+          const pIdx = state.bankOptions[state.bankFocus];
+          if (state.bankSelected.has(pIdx)) state.bankSelected.delete(pIdx);
+          else state.bankSelected.add(pIdx);
+        } else if (state.bankFocus === confirmIdx) {
+          confirmBank();
+          return;
+        } else {
+          closeBankModal();
+          return;
+        }
+      }
+      renderBankModal();
+      return;
+    }
+
+    if (state.mode === "GAMEOVER") {
+      if (action === "SELECT" || action === "PLAY") {
+        startGame();
+      }
+    }
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const key = e.key;
+    const code = e.keyCode;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) {
+      e.preventDefault();
+    }
+    if (key === "ArrowUp" || code === 38) window.fireTvKey("UP");
+    else if (key === "ArrowDown" || code === 40) window.fireTvKey("DOWN");
+    else if (key === "ArrowLeft" || code === 37) window.fireTvKey("LEFT");
+    else if (key === "ArrowRight" || code === 39) window.fireTvKey("RIGHT");
+    else if (key === "Enter" || code === 13) window.fireTvKey("SELECT");
+    else if (key === " " || code === 32 || key === "MediaPlayPause" || code === 179) {
+      window.fireTvKey("PLAY");
+    } else if (key === "Escape" || code === 27 || key === "Backspace") {
+      window.fireTvKey("BACK");
+    }
+  });
+
+  renderSetup();
+</script>
+</body>
+</html>
