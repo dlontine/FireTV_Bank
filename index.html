@@ -110,20 +110,20 @@
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: clamp(26px, 4vh, 44px) clamp(28px, 4vw, 52px);
+      padding: clamp(20px, 3vh, 36px) clamp(26px, 3.8vw, 48px);
       display: flex;
       flex-direction: column;
-      gap: clamp(14px, 2vh, 22px);
+      gap: clamp(10px, 1.5vh, 18px);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .brand-header {
       text-align: center;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .title-lg {
-      font-size: clamp(2.8rem, 5.2vw, 4.2rem);
+      font-size: clamp(2.6rem, 4.8vw, 3.9rem);
       font-weight: 900;
       letter-spacing: 0.12em;
       color: var(--gold);
@@ -133,8 +133,8 @@
 
     .subtitle {
       color: var(--muted);
-      margin: 8px 0 0;
-      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      margin: 6px 0 0;
+      font-size: clamp(0.95rem, 1.4vw, 1.2rem);
       letter-spacing: 0.04em;
       font-weight: 600;
     }
@@ -145,7 +145,7 @@
       justify-content: space-between;
       gap: 20px;
       background: var(--surface-subtle);
-      padding: clamp(14px, 2vh, 20px) clamp(18px, 2.4vw, 26px);
+      padding: clamp(11px, 1.6vh, 17px) clamp(18px, 2.2vw, 24px);
       border-radius: var(--radius-md);
       border: 2px solid var(--border);
     }
@@ -158,17 +158,30 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
+      flex: 1;
     }
 
     .setup-label {
-      font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+      font-size: clamp(1.15rem, 1.7vw, 1.5rem);
       font-weight: 700;
       color: var(--text);
     }
 
     .setup-hint {
-      font-size: clamp(0.85rem, 1.15vw, 1rem);
+      font-size: clamp(0.84rem, 1.1vw, 0.98rem);
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .setup-action-cue {
+      font-size: clamp(1.1rem, 1.55vw, 1.38rem);
+      font-weight: 800;
+      color: var(--sky);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .stepper {
@@ -870,9 +883,238 @@
       color: var(--text);
     }
 
+    /* ================= ROSTER & NAME EDITOR OVERLAYS ================= */
+    #nameEditOverlay {
+      z-index: 40;
+    }
+
+    .modal-roster {
+      max-width: 860px;
+      gap: clamp(10px, 1.6vh, 18px);
+    }
+
+    .modal-sub.grab-active {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1vh, 10px);
+      min-height: 0;
+    }
+
+    .roster-list.compact {
+      gap: 6px;
+    }
+
+    .roster-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .roster-name-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface-elevated);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: clamp(9px, 1.3vh, 14px) 18px;
+      min-width: 0;
+    }
+
+    .roster-list.compact .roster-name-btn {
+      padding: clamp(6px, 0.85vh, 10px) 16px;
+    }
+
+    .roster-row.grabbed .roster-name-btn {
+      background: var(--sky-dim);
+      border-color: var(--sky);
+    }
+
+    .roster-name-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .seat-num {
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      font-weight: 900;
+      color: var(--muted);
+      min-width: 34px;
+      flex-shrink: 0;
+    }
+
+    .roster-row.grabbed .seat-num {
+      color: var(--sky);
+    }
+
+    .roster-player-name {
+      font-size: clamp(1.1rem, 1.55vw, 1.4rem);
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roster-edit-cue {
+      font-size: clamp(0.85rem, 1.1vw, 0.98rem);
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .roster-name-btn.focused .roster-edit-cue {
+      color: var(--gold);
+    }
+
+    .roster-order-controls {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .roster-move-btn {
+      background: var(--surface-elevated);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0 18px;
+      min-width: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .roster-row.grabbed .roster-move-btn {
+      background: var(--sky);
+      border-color: #ffffff !important;
+      color: #09111b;
+    }
+
+    .roster-arrow-btn {
+      width: 44px;
+      background: var(--surface-elevated);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .roster-arrow-btn:hover:not(.disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .roster-arrow-btn.disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .modal-name-edit {
+      max-width: 820px;
+      gap: clamp(12px, 1.8vh, 18px);
+    }
+
+    .name-preview-box {
+      background: var(--bg-outer);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: clamp(12px, 1.8vh, 18px) 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .name-preview-text {
+      font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      min-height: 1.25em;
+      display: flex;
+      align-items: center;
+    }
+
+    .name-preview-text.pristine {
+      color: var(--sky);
+    }
+
+    .name-caret {
+      display: inline-block;
+      width: 3px;
+      height: 1.1em;
+      background: var(--gold);
+      margin-left: 4px;
+      animation: blinkCaret 1s steps(2, start) infinite;
+    }
+
+    @keyframes blinkCaret {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .name-char-count {
+      font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .osk-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+
+    .osk-key {
+      background: var(--surface-elevated);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      height: clamp(44px, 6vh, 58px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.05rem, 1.55vw, 1.35rem);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .osk-key.osk-wide {
+      font-size: clamp(0.9rem, 1.2vw, 1.08rem);
+      color: var(--text-secondary);
+    }
+
+    .osk-actions {
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr 1fr;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .die.rolling,
-      .stage.stage-bust {
+      .stage.stage-bust,
+      .name-caret {
         animation: none;
       }
       .focusable,
@@ -929,7 +1171,15 @@
           </div>
         </div>
 
-        <div class="btn-primary focusable" data-setup-idx="3" id="startGameBtn">
+        <div class="setup-row focusable" data-setup-idx="3" id="setupRosterRow">
+          <div class="setup-meta">
+            <span class="setup-label">Names &amp; Seating Order</span>
+            <span class="setup-hint" id="setupRosterPreview">1. Player 1 · 2. Player 2 · 3. Player 3 · 4. Player 4</span>
+          </div>
+          <span class="setup-action-cue">Edit / Reorder &rsaquo;</span>
+        </div>
+
+        <div class="btn-primary focusable" data-setup-idx="4" id="startGameBtn">
           Start Game (OK / Enter)
         </div>
       </div>
@@ -1046,22 +1296,117 @@
     </div>
   </div>
 
+  <!-- ROSTER (EDIT NAMES & REORDER) OVERLAY -->
+  <div id="rosterOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+    <div class="modal modal-roster">
+      <h2 id="rosterTitle">Players &amp; Seating Order</h2>
+      <div class="modal-sub" id="rosterSub">
+        Press OK on a player to edit name, or select Move to change seating order
+      </div>
+      <div class="roster-list" id="rosterList"></div>
+      <div class="modal-actions">
+        <div class="btn-primary focusable" id="rosterDoneBtn">Done (Back to Setup)</div>
+        <div class="btn-secondary focusable" id="rosterResetBtn">Reset Names</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAME EDITOR OVERLAY -->
+  <div id="nameEditOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="nameEditTitle">
+    <div class="modal modal-name-edit">
+      <h2 id="nameEditTitle">Edit Seat #1</h2>
+      <div class="modal-sub">Type on a keyboard or use the D-Pad below</div>
+      <div class="name-preview-box">
+        <div class="name-preview-text" id="namePreviewText">
+          <span id="namePreviewVal">Player 1</span><span class="name-caret"></span>
+        </div>
+        <span class="name-char-count tabular" id="nameCharCount">8 / 16</span>
+      </div>
+      <div class="osk-grid" id="oskGrid"></div>
+      <div class="osk-actions">
+        <div class="btn-secondary focusable" id="nameClearBtn">Clear</div>
+        <div class="btn-primary focusable" id="nameSaveBtn">Save Name (Play)</div>
+        <div class="btn-secondary focusable" id="nameCancelBtn">Cancel (Back)</div>
+      </div>
+    </div>
+  </div>
+
 <script>
   (function () {
     "use strict";
 
+    const STORAGE_KEY = "bank_firetv_player_names_v1";
+    const MAX_NAME_LENGTH = 16;
+
+    function getDefaultNames() {
+      return Array.from({ length: 8 }, function (_, i) {
+        return "Player " + (i + 1);
+      });
+    }
+
+    function loadPlayerNames() {
+      const defaults = getDefaultNames();
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return defaults;
+        return defaults.map(function (fallback, i) {
+          const val = typeof parsed[i] === "string" ? parsed[i].trim().slice(0, MAX_NAME_LENGTH) : "";
+          return val || fallback;
+        });
+      } catch (err) {
+        return defaults;
+      }
+    }
+
+    function savePlayerNames() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.playerNames));
+      } catch (err) {
+        // Ignore storage errors in restricted WebViews
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const OSK_ROWS = [
+      ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+      ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"],
+      ["U", "V", "W", "X", "Y", "Z", "0", "1", "2", "3"],
+      ["4", "5", "6", "7", "8", "9", "-", "'", "SPACE", "DEL"]
+    ];
+
     const state = {
-      mode: "SETUP", // SETUP | PLAYING | ROUND_END | BANKING | EXIT_CONFIRM | GAMEOVER
-      setupFocus: 3, // 0 = players, 1 = rounds, 2 = sound, 3 = start
+      mode: "SETUP", // SETUP | ROSTER | NAME_EDIT | PLAYING | ROUND_END | BANKING | EXIT_CONFIRM | GAMEOVER
+      setupFocus: 4, // 0 = players, 1 = rounds, 2 = sound, 3 = roster, 4 = start
       playerCount: 4,
       totalRounds: 10,
       soundEnabled: true,
+      playerNames: loadPlayerNames(),
       round: 1,
       rollCount: 0,
       pot: 0,
       rollerIndex: 0,
       rolling: false,
       players: [],
+      // Roster overlay state
+      rosterRow: 0, // 0..playerCount-1 = players, playerCount = bottom actions
+      rosterCol: 0, // 0 = edit/done, 1 = move/reset
+      rosterGrabbedIndex: null,
+      // Name editor state
+      nameEditIndex: 0,
+      nameEditBuffer: "",
+      nameEditPristine: true,
+      oskRow: 0, // 0..3 = keys, 4 = action row
+      oskCol: 0, // 0..9 on key rows, 0..2 on action row
       // Banking overlay state
       bankOptions: [],
       bankSelected: new Set(),
@@ -1082,10 +1427,13 @@
     const bankOverlay = document.getElementById("bankOverlay");
     const exitOverlay = document.getElementById("exitOverlay");
     const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const rosterOverlay = document.getElementById("rosterOverlay");
+    const nameEditOverlay = document.getElementById("nameEditOverlay");
 
     const setupPlayersVal = document.getElementById("setupPlayersVal");
     const setupRoundsVal = document.getElementById("setupRoundsVal");
     const setupSoundVal = document.getElementById("setupSoundVal");
+    const setupRosterPreview = document.getElementById("setupRosterPreview");
     const roundBadge = document.getElementById("roundBadge");
     const rollBadge = document.getElementById("rollBadge");
     const phaseBadge = document.getElementById("phaseBadge");
@@ -1112,6 +1460,20 @@
     const finalResults = document.getElementById("finalResults");
     const playAgainBtn = document.getElementById("playAgainBtn");
     const backToSetupBtn = document.getElementById("backToSetupBtn");
+
+    const rosterSub = document.getElementById("rosterSub");
+    const rosterList = document.getElementById("rosterList");
+    const rosterDoneBtn = document.getElementById("rosterDoneBtn");
+    const rosterResetBtn = document.getElementById("rosterResetBtn");
+
+    const nameEditTitle = document.getElementById("nameEditTitle");
+    const namePreviewText = document.getElementById("namePreviewText");
+    const namePreviewVal = document.getElementById("namePreviewVal");
+    const nameCharCount = document.getElementById("nameCharCount");
+    const oskGrid = document.getElementById("oskGrid");
+    const nameClearBtn = document.getElementById("nameClearBtn");
+    const nameSaveBtn = document.getElementById("nameSaveBtn");
+    const nameCancelBtn = document.getElementById("nameCancelBtn");
 
     // ================= WEB AUDIO SYNTH (ZERO EXTERNAL ASSETS) =================
     let audioCtx = null;
@@ -1223,10 +1585,22 @@
     }
 
     // ================= SETUP RENDERING =================
+    function getActiveNames() {
+      return Array.from({ length: state.playerCount }, function (_, i) {
+        const raw = state.playerNames[i] ? state.playerNames[i].trim() : "";
+        return raw || ("Player " + (i + 1));
+      });
+    }
+
     function renderSetup() {
       setupPlayersVal.textContent = state.playerCount + " Players";
       setupRoundsVal.textContent = state.totalRounds + " Rounds";
       setupSoundVal.textContent = state.soundEnabled ? "On" : "Off";
+
+      const activeNames = getActiveNames();
+      setupRosterPreview.textContent = activeNames.map(function (name, i) {
+        return (i + 1) + ". " + name;
+      }).join(" · ");
 
       document.querySelectorAll("[data-setup-idx]").forEach(function (el) {
         el.classList.toggle("focused", Number(el.dataset.setupIdx) === state.setupFocus);
@@ -1237,13 +1611,309 @@
       clearPendingRoundTimer();
       state.mode = "SETUP";
       state.rolling = false;
-      state.setupFocus = 3;
+      state.setupFocus = 4;
+      state.rosterGrabbedIndex = null;
       exitOverlay.classList.remove("active");
       bankOverlay.classList.remove("active");
       gameOverOverlay.classList.remove("active");
+      rosterOverlay.classList.remove("active");
+      nameEditOverlay.classList.remove("active");
       gameScreen.classList.remove("active");
       setupScreen.classList.add("active");
       renderSetup();
+    }
+
+    // ================= ROSTER (EDIT NAMES & REORDER) =================
+    let dragSourceIdx = null;
+
+    function openRosterModal() {
+      state.mode = "ROSTER";
+      state.rosterRow = 0;
+      state.rosterCol = 0;
+      state.rosterGrabbedIndex = null;
+      rosterOverlay.classList.add("active");
+      sfx.nav();
+      renderRosterModal();
+    }
+
+    function closeRosterModal(focusSetupIdx) {
+      rosterOverlay.classList.remove("active");
+      state.rosterGrabbedIndex = null;
+      state.mode = "SETUP";
+      if (typeof focusSetupIdx === "number") {
+        state.setupFocus = focusSetupIdx;
+      }
+      sfx.nav();
+      renderSetup();
+    }
+
+    function swapSeats(fromIdx, toIdx) {
+      if (
+        fromIdx < 0 || fromIdx >= state.playerCount ||
+        toIdx < 0 || toIdx >= state.playerCount ||
+        fromIdx === toIdx
+      ) {
+        return;
+      }
+      const temp = state.playerNames[fromIdx];
+      state.playerNames[fromIdx] = state.playerNames[toIdx];
+      state.playerNames[toIdx] = temp;
+      savePlayerNames();
+      sfx.tick();
+    }
+
+    function moveSeatTo(fromIdx, toIdx) {
+      if (
+        fromIdx < 0 || fromIdx >= state.playerCount ||
+        toIdx < 0 || toIdx >= state.playerCount ||
+        fromIdx === toIdx
+      ) {
+        return;
+      }
+      const active = state.playerNames.slice(0, state.playerCount);
+      const moved = active.splice(fromIdx, 1)[0];
+      active.splice(toIdx, 0, moved);
+      for (let i = 0; i < state.playerCount; i++) {
+        state.playerNames[i] = active[i];
+      }
+      savePlayerNames();
+      sfx.tick();
+    }
+
+    function resetPlayerNames() {
+      for (let i = 0; i < state.playerCount; i++) {
+        state.playerNames[i] = "Player " + (i + 1);
+      }
+      savePlayerNames();
+      sfx.nav();
+      renderRosterModal();
+      renderSetup();
+    }
+
+    function renderRosterModal() {
+      const grabbing = state.rosterGrabbedIndex !== null;
+      if (grabbing) {
+        const grabbedName = state.playerNames[state.rosterGrabbedIndex] || ("Player " + (state.rosterGrabbedIndex + 1));
+        rosterSub.textContent =
+          "Moving " + grabbedName + " (Seat #" + (state.rosterGrabbedIndex + 1) +
+          "): Press Up or Down to move, OK or Back to place";
+        rosterSub.classList.add("grab-active");
+      } else {
+        rosterSub.textContent =
+          "Press OK on a player to edit name, or select Move to change seating order";
+        rosterSub.classList.remove("grab-active");
+      }
+
+      rosterList.classList.toggle("compact", state.playerCount >= 6);
+      rosterList.innerHTML = "";
+
+      for (let i = 0; i < state.playerCount; i++) {
+        const name = state.playerNames[i] || ("Player " + (i + 1));
+        const isGrabbed = state.rosterGrabbedIndex === i;
+        const isNameFocused = !grabbing && state.rosterRow === i && state.rosterCol === 0;
+        const isMoveFocused = (isGrabbed) || (!grabbing && state.rosterRow === i && state.rosterCol === 1);
+
+        const row = document.createElement("div");
+        row.className = "roster-row" + (isGrabbed ? " grabbed" : "");
+        row.draggable = true;
+
+        row.addEventListener("dragstart", function (e) {
+          dragSourceIdx = i;
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(i));
+          }
+        });
+        row.addEventListener("dragover", function (e) {
+          e.preventDefault();
+        });
+        row.addEventListener("drop", function (e) {
+          e.preventDefault();
+          if (dragSourceIdx !== null && dragSourceIdx !== i) {
+            moveSeatTo(dragSourceIdx, i);
+            state.rosterRow = i;
+            state.rosterGrabbedIndex = null;
+            renderRosterModal();
+            renderSetup();
+          }
+          dragSourceIdx = null;
+        });
+
+        const nameBtn = document.createElement("div");
+        nameBtn.className = "roster-name-btn focusable" + (isNameFocused ? " focused" : "");
+        nameBtn.innerHTML =
+          '<div class="roster-name-left">' +
+            '<span class="seat-num tabular">#' + (i + 1) + '</span>' +
+            '<span class="roster-player-name">' + escapeHtml(name) + '</span>' +
+          '</div>' +
+          '<span class="roster-edit-cue">' + (isGrabbed ? "Use Up / Down" : "Edit Name") + '</span>';
+
+        nameBtn.addEventListener("click", function () {
+          state.rosterGrabbedIndex = null;
+          state.rosterRow = i;
+          state.rosterCol = 0;
+          openNameEditModal(i);
+        });
+
+        const orderWrap = document.createElement("div");
+        orderWrap.className = "roster-order-controls";
+
+        const moveBtn = document.createElement("div");
+        moveBtn.className = "roster-move-btn focusable" + (isMoveFocused ? " focused" : "");
+        moveBtn.innerHTML = isGrabbed ? "&#8597; Moving" : "&#8597; Move";
+        moveBtn.addEventListener("click", function () {
+          state.rosterRow = i;
+          state.rosterCol = 1;
+          state.rosterGrabbedIndex = isGrabbed ? null : i;
+          sfx.nav();
+          renderRosterModal();
+        });
+
+        const upBtn = document.createElement("div");
+        upBtn.className = "roster-arrow-btn" + (i === 0 ? " disabled" : "");
+        upBtn.setAttribute("aria-label", "Move seat " + (i + 1) + " up");
+        upBtn.innerHTML = "&#9650;";
+        upBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (i > 0) {
+            swapSeats(i, i - 1);
+            state.rosterRow = i - 1;
+            state.rosterGrabbedIndex = null;
+            renderRosterModal();
+            renderSetup();
+          }
+        });
+
+        const downBtn = document.createElement("div");
+        downBtn.className = "roster-arrow-btn" + (i === state.playerCount - 1 ? " disabled" : "");
+        downBtn.setAttribute("aria-label", "Move seat " + (i + 1) + " down");
+        downBtn.innerHTML = "&#9660;";
+        downBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (i < state.playerCount - 1) {
+            swapSeats(i, i + 1);
+            state.rosterRow = i + 1;
+            state.rosterGrabbedIndex = null;
+            renderRosterModal();
+            renderSetup();
+          }
+        });
+
+        orderWrap.appendChild(moveBtn);
+        orderWrap.appendChild(upBtn);
+        orderWrap.appendChild(downBtn);
+
+        row.appendChild(nameBtn);
+        row.appendChild(orderWrap);
+        rosterList.appendChild(row);
+      }
+
+      const actionsFocused = !grabbing && state.rosterRow === state.playerCount;
+      rosterDoneBtn.classList.toggle("focused", actionsFocused && state.rosterCol === 0);
+      rosterResetBtn.classList.toggle("focused", actionsFocused && state.rosterCol === 1);
+    }
+
+    // ================= 10-FOOT NAME EDITOR =================
+    function openNameEditModal(seatIdx) {
+      state.mode = "NAME_EDIT";
+      state.nameEditIndex = seatIdx;
+      state.nameEditBuffer = state.playerNames[seatIdx] || ("Player " + (seatIdx + 1));
+      state.nameEditPristine = true;
+
+      if (/^Player \d+$/.test(state.nameEditBuffer)) {
+        state.oskRow = 4;
+        state.oskCol = 0; // Focus Clear for 1-click reset on Fire TV remote
+      } else {
+        state.oskRow = 0;
+        state.oskCol = 0;
+      }
+
+      nameEditTitle.textContent = "Edit Seat #" + (seatIdx + 1);
+      nameEditOverlay.classList.add("active");
+      sfx.nav();
+      renderNameEditModal();
+    }
+
+    function closeNameEditModal() {
+      nameEditOverlay.classList.remove("active");
+      state.mode = "ROSTER";
+      sfx.nav();
+      renderRosterModal();
+    }
+
+    function saveEditedName() {
+      const cleaned = state.nameEditBuffer.trim().slice(0, MAX_NAME_LENGTH);
+      state.playerNames[state.nameEditIndex] = cleaned || ("Player " + (state.nameEditIndex + 1));
+      savePlayerNames();
+      nameEditOverlay.classList.remove("active");
+      state.mode = "ROSTER";
+      sfx.bank();
+      renderRosterModal();
+      renderSetup();
+    }
+
+    function appendOskChar(token) {
+      if (token === "DEL") {
+        state.nameEditBuffer = state.nameEditBuffer.slice(0, -1);
+        state.nameEditPristine = false;
+        sfx.nav();
+        renderNameEditModal();
+        return;
+      }
+
+      if (state.nameEditPristine && /^Player \d+$/.test(state.nameEditBuffer)) {
+        state.nameEditBuffer = "";
+      }
+      state.nameEditPristine = false;
+
+      if (state.nameEditBuffer.length >= MAX_NAME_LENGTH) {
+        sfx.bust();
+        return;
+      }
+
+      if (token === "SPACE") {
+        if (state.nameEditBuffer.length > 0 && !state.nameEditBuffer.endsWith(" ")) {
+          state.nameEditBuffer += " ";
+        }
+      } else if (/^[A-Z]$/.test(token)) {
+        const shouldCap = state.nameEditBuffer.length === 0 ||
+          state.nameEditBuffer.endsWith(" ") ||
+          state.nameEditBuffer.endsWith("-");
+        state.nameEditBuffer += shouldCap ? token : token.toLowerCase();
+      } else {
+        state.nameEditBuffer += token;
+      }
+      sfx.tick();
+      renderNameEditModal();
+    }
+
+    function renderNameEditModal() {
+      namePreviewVal.textContent = state.nameEditBuffer;
+      namePreviewText.classList.toggle("pristine", state.nameEditPristine && state.nameEditBuffer.length > 0);
+      nameCharCount.textContent = state.nameEditBuffer.length + " / " + MAX_NAME_LENGTH;
+
+      oskGrid.innerHTML = "";
+      OSK_ROWS.forEach(function (rowKeys, rIdx) {
+        rowKeys.forEach(function (token, cIdx) {
+          const btn = document.createElement("div");
+          const isFocused = state.oskRow === rIdx && state.oskCol === cIdx;
+          const isSpecial = token === "SPACE" || token === "DEL";
+          btn.className = "osk-key focusable" +
+            (isSpecial ? " osk-wide" : "") +
+            (isFocused ? " focused" : "");
+          btn.textContent = token === "SPACE" ? "Spc" : (token === "DEL" ? "Del" : token);
+          btn.addEventListener("click", function () {
+            state.oskRow = rIdx;
+            state.oskCol = cIdx;
+            appendOskChar(token);
+          });
+          oskGrid.appendChild(btn);
+        });
+      });
+
+      nameClearBtn.classList.toggle("focused", state.oskRow === 4 && state.oskCol === 0);
+      nameSaveBtn.classList.toggle("focused", state.oskRow === 4 && state.oskCol === 1);
+      nameCancelBtn.classList.toggle("focused", state.oskRow === 4 && state.oskCol === 2);
     }
 
     // ================= GAME FLOW =================
@@ -1256,9 +1926,9 @@
 
     function startGame() {
       clearPendingRoundTimer();
-      state.players = Array.from({ length: state.playerCount }, function (_, i) {
+      state.players = getActiveNames().map(function (name) {
         return {
-          name: "Player " + (i + 1),
+          name: name,
           score: 0,
           banked: false
         };
@@ -1271,6 +1941,8 @@
       state.mode = "PLAYING";
 
       setupScreen.classList.remove("active");
+      rosterOverlay.classList.remove("active");
+      nameEditOverlay.classList.remove("active");
       bankOverlay.classList.remove("active");
       exitOverlay.classList.remove("active");
       gameOverOverlay.classList.remove("active");
@@ -1321,7 +1993,7 @@
       if (state.mode === "ROUND_END") {
         turnBanner.innerHTML = "Round " + state.round + " Complete <span>(Press Play to continue)</span>";
       } else if (roller) {
-        turnBanner.innerHTML = roller.name + " <span>to roll</span>";
+        turnBanner.innerHTML = escapeHtml(roller.name) + " <span>to roll</span>";
       } else {
         turnBanner.textContent = "";
       }
@@ -1347,7 +2019,7 @@
         row.innerHTML =
           '<div class="p-left">' +
             '<span class="roller-caret">' + (isRoller ? "&#9654;" : "") + '</span>' +
-            '<span class="p-name">' + p.name + '</span>' +
+            '<span class="p-name">' + escapeHtml(p.name) + '</span>' +
             '<span class="p-status-text ' + (p.banked ? "status-banked" : "status-in") + '">' +
               (p.banked ? "BANKED" : "IN") +
             '</span>' +
@@ -1423,7 +2095,7 @@
         return (
           '<div class="result-row' + (isWin ? " winner" : "") + '">' +
             '<span class="result-rank tabular">#' + (i + 1) + '</span>' +
-            '<span class="result-name">' + p.name + '</span>' +
+            '<span class="result-name">' + escapeHtml(p.name) + '</span>' +
             '<span class="result-score tabular">' + p.score.toLocaleString() + '</span>' +
           '</div>'
         );
@@ -1593,7 +2265,7 @@
           (state.bankFocus === optIdx ? " focused" : "");
         item.innerHTML =
           '<div class="bank-item-info">' +
-            '<span class="bank-item-name">' + p.name + '</span>' +
+            '<span class="bank-item-name">' + escapeHtml(p.name) + '</span>' +
             '<span class="bank-item-preview tabular">' +
               p.score.toLocaleString() + " -> " + (p.score + state.pot).toLocaleString() +
             '</span>' +
@@ -1703,7 +2375,7 @@
           state.setupFocus = Math.max(0, state.setupFocus - 1);
           sfx.nav();
         } else if (action === "DOWN") {
-          state.setupFocus = Math.min(3, state.setupFocus + 1);
+          state.setupFocus = Math.min(4, state.setupFocus + 1);
           sfx.nav();
         } else if (action === "LEFT") {
           if (state.setupFocus === 0) state.playerCount = Math.max(2, state.playerCount - 1);
@@ -1716,16 +2388,143 @@
           if (state.setupFocus === 2) state.soundEnabled = !state.soundEnabled;
           sfx.nav();
         } else if (action === "SELECT" || action === "PLAY") {
-          if (state.setupFocus === 2 && action === "SELECT") {
+          if (action === "SELECT" && state.setupFocus === 2) {
             state.soundEnabled = !state.soundEnabled;
             sfx.nav();
-          } else if (state.setupFocus === 3 || action === "PLAY") {
+          } else if (action === "SELECT" && state.setupFocus === 3) {
+            openRosterModal();
+            return;
+          } else if (state.setupFocus === 4 || action === "PLAY") {
             sfx.nav();
             startGame();
             return;
           }
         }
         renderSetup();
+        return;
+      }
+
+      if (state.mode === "ROSTER") {
+        if (state.rosterGrabbedIndex !== null) {
+          const idx = state.rosterGrabbedIndex;
+          if (action === "UP" && idx > 0) {
+            swapSeats(idx, idx - 1);
+            state.rosterGrabbedIndex = idx - 1;
+            state.rosterRow = idx - 1;
+            renderRosterModal();
+            renderSetup();
+          } else if (action === "DOWN" && idx < state.playerCount - 1) {
+            swapSeats(idx, idx + 1);
+            state.rosterGrabbedIndex = idx + 1;
+            state.rosterRow = idx + 1;
+            renderRosterModal();
+            renderSetup();
+          } else if (action === "SELECT" || action === "BACK" || action === "LEFT" || action === "PLAY") {
+            state.rosterGrabbedIndex = null;
+            sfx.nav();
+            renderRosterModal();
+          }
+          return;
+        }
+
+        const totalRows = state.playerCount + 1;
+        if (action === "UP") {
+          state.rosterRow = (state.rosterRow - 1 + totalRows) % totalRows;
+          sfx.nav();
+        } else if (action === "DOWN") {
+          state.rosterRow = (state.rosterRow + 1) % totalRows;
+          sfx.nav();
+        } else if (action === "LEFT" || action === "RIGHT") {
+          state.rosterCol = state.rosterCol === 0 ? 1 : 0;
+          sfx.nav();
+        } else if (action === "BACK") {
+          closeRosterModal(3);
+          return;
+        } else if (action === "PLAY") {
+          rosterOverlay.classList.remove("active");
+          startGame();
+          return;
+        } else if (action === "SELECT") {
+          if (state.rosterRow < state.playerCount) {
+            if (state.rosterCol === 0) {
+              openNameEditModal(state.rosterRow);
+              return;
+            }
+            state.rosterGrabbedIndex = state.rosterRow;
+            sfx.nav();
+          } else {
+            if (state.rosterCol === 0) {
+              closeRosterModal(4);
+              return;
+            }
+            resetPlayerNames();
+            return;
+          }
+        }
+        renderRosterModal();
+        return;
+      }
+
+      if (state.mode === "NAME_EDIT") {
+        if (action === "BACK") {
+          closeNameEditModal();
+          return;
+        }
+        if (action === "PLAY") {
+          saveEditedName();
+          return;
+        }
+
+        if (action === "LEFT") {
+          const cols = state.oskRow === 4 ? 3 : 10;
+          state.oskCol = (state.oskCol - 1 + cols) % cols;
+          sfx.nav();
+        } else if (action === "RIGHT") {
+          const cols = state.oskRow === 4 ? 3 : 10;
+          state.oskCol = (state.oskCol + 1) % cols;
+          sfx.nav();
+        } else if (action === "UP") {
+          if (state.oskRow === 4) {
+            state.oskRow = 3;
+            state.oskCol = state.oskCol === 0 ? 1 : (state.oskCol === 1 ? 5 : 8);
+          } else if (state.oskRow === 0) {
+            state.oskRow = 4;
+            state.oskCol = state.oskCol < 3 ? 0 : (state.oskCol < 7 ? 1 : 2);
+          } else {
+            state.oskRow -= 1;
+          }
+          sfx.nav();
+        } else if (action === "DOWN") {
+          if (state.oskRow === 3) {
+            state.oskRow = 4;
+            state.oskCol = state.oskCol < 3 ? 0 : (state.oskCol < 7 ? 1 : 2);
+          } else if (state.oskRow === 4) {
+            state.oskRow = 0;
+            state.oskCol = state.oskCol === 0 ? 1 : (state.oskCol === 1 ? 5 : 8);
+          } else {
+            state.oskRow += 1;
+          }
+          sfx.nav();
+        } else if (action === "SELECT") {
+          if (state.oskRow < 4) {
+            appendOskChar(OSK_ROWS[state.oskRow][state.oskCol]);
+            return;
+          }
+          if (state.oskCol === 0) {
+            state.nameEditBuffer = "";
+            state.nameEditPristine = false;
+            state.oskRow = 0;
+            state.oskCol = 0;
+            sfx.nav();
+          } else if (state.oskCol === 1) {
+            saveEditedName();
+            return;
+          } else {
+            closeNameEditModal();
+            return;
+          }
+        }
+        renderNameEditModal();
         return;
       }
 
@@ -1843,9 +2642,67 @@
     };
 
     // ================= KEYBOARD & FIRE TV REMOTE LISTENERS =================
+    function shouldSkipForNativeBridge(action, isKeyboardOnlyKey) {
+      if (
+        window.__FIRE_TV_LAST_NATIVE_ACTION__ === action &&
+        Date.now() - (window.__FIRE_TV_LAST_NATIVE_TS__ || 0) < 150
+      ) {
+        return true;
+      }
+      if (window.__FIRE_TV_NATIVE_BRIDGE__ && !isKeyboardOnlyKey) {
+        return true;
+      }
+      return false;
+    }
+
     document.addEventListener("keydown", function (e) {
       const key = e.key;
       const code = e.keyCode || e.which;
+
+      // Direct physical keyboard typing while Name Editor is open
+      if (state.mode === "NAME_EDIT") {
+        if (key === "MediaPlayPause" || key === "MediaPlay" || code === 179 || code === 126) {
+          e.preventDefault();
+          if (!shouldSkipForNativeBridge("PLAY", false)) {
+            window.fireTvKey("PLAY");
+          }
+          return;
+        }
+        if (key === "Escape" || key === "BrowserBack" || key === "GoBack" || code === 27 || code === 166 || code === 4) {
+          e.preventDefault();
+          if (!shouldSkipForNativeBridge("BACK", false)) {
+            window.fireTvKey("BACK");
+          }
+          return;
+        }
+        if (key === "Backspace" || code === 8) {
+          e.preventDefault();
+          state.nameEditBuffer = state.nameEditBuffer.slice(0, -1);
+          state.nameEditPristine = false;
+          state.oskRow = 4;
+          state.oskCol = 1;
+          sfx.nav();
+          renderNameEditModal();
+          return;
+        }
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && key.length === 1 && /^[a-zA-Z0-9 \-']$/.test(key)) {
+          e.preventDefault();
+          if (state.nameEditPristine) {
+            state.nameEditBuffer = "";
+            state.nameEditPristine = false;
+          }
+          if (state.nameEditBuffer.length < MAX_NAME_LENGTH) {
+            if (key !== " " || (state.nameEditBuffer.length > 0 && !state.nameEditBuffer.endsWith(" "))) {
+              state.nameEditBuffer += key;
+              sfx.tick();
+            }
+          }
+          state.oskRow = 4;
+          state.oskCol = 1; // Focus Save Name so pressing Enter saves immediately
+          renderNameEditModal();
+          return;
+        }
+      }
 
       if (
         key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight" ||
@@ -1856,24 +2713,33 @@
         e.preventDefault();
       }
 
+      let action = null;
+      let isKeyboardOnlyKey = false;
+
       if (key === "ArrowUp" || code === 38) {
-        window.fireTvKey("UP");
+        action = "UP";
       } else if (key === "ArrowDown" || code === 40) {
-        window.fireTvKey("DOWN");
+        action = "DOWN";
       } else if (key === "ArrowLeft" || code === 37) {
-        window.fireTvKey("LEFT");
+        action = "LEFT";
       } else if (key === "ArrowRight" || code === 39) {
-        window.fireTvKey("RIGHT");
+        action = "RIGHT";
       } else if (key === "Enter" || key === "Select" || key === "DPadCenter" || code === 13 || code === 23) {
-        window.fireTvKey("SELECT");
-      } else if (
-        key === " " || code === 32 ||
-        key === "MediaPlayPause" || key === "MediaPlay" ||
-        code === 179 || code === 126
-      ) {
-        window.fireTvKey("PLAY");
-      } else if (key === "Escape" || key === "Backspace" || key === "BrowserBack" || key === "GoBack" || code === 27 || code === 8 || code === 166 || code === 4) {
-        window.fireTvKey("BACK");
+        action = "SELECT";
+      } else if (key === " " || code === 32) {
+        action = "PLAY";
+        isKeyboardOnlyKey = true;
+      } else if (key === "MediaPlayPause" || key === "MediaPlay" || code === 179 || code === 126) {
+        action = "PLAY";
+      } else if (key === "Backspace" || code === 8) {
+        action = "BACK";
+        isKeyboardOnlyKey = true;
+      } else if (key === "Escape" || key === "BrowserBack" || key === "GoBack" || code === 27 || code === 166 || code === 4) {
+        action = "BACK";
+      }
+
+      if (action && !shouldSkipForNativeBridge(action, isKeyboardOnlyKey)) {
+        window.fireTvKey(action);
       }
     });
 
@@ -1882,7 +2748,13 @@
       el.addEventListener("click", function () {
         state.setupFocus = Number(el.dataset.setupIdx);
         renderSetup();
-        if (state.setupFocus === 3) {
+        if (state.setupFocus === 2) {
+          state.soundEnabled = !state.soundEnabled;
+          sfx.nav();
+          renderSetup();
+        } else if (state.setupFocus === 3) {
+          openRosterModal();
+        } else if (state.setupFocus === 4) {
           startGame();
         }
       });
@@ -1909,6 +2781,28 @@
           window.fireTvKey("RIGHT");
         }
       });
+    });
+
+    rosterDoneBtn.addEventListener("click", function () {
+      closeRosterModal(4);
+    });
+    rosterResetBtn.addEventListener("click", function () {
+      resetPlayerNames();
+    });
+
+    nameClearBtn.addEventListener("click", function () {
+      state.nameEditBuffer = "";
+      state.nameEditPristine = false;
+      state.oskRow = 0;
+      state.oskCol = 0;
+      sfx.nav();
+      renderNameEditModal();
+    });
+    nameSaveBtn.addEventListener("click", function () {
+      saveEditedName();
+    });
+    nameCancelBtn.addEventListener("click", function () {
+      closeNameEditModal();
     });
 
     document.getElementById("btnHintRoll").addEventListener("click", function () {

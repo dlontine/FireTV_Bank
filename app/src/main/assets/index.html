@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BANK: Fire TV Edition</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .slot {
+      max-width: 720px;
+      padding: 40px;
+      border: 2px solid #28384f;
+      border-radius: 20px;
+      background: #151f2e;
+    }
+    h1 { color: #f6c445; margin-top: 0; font-size: 2.6rem; letter-spacing: 0.08em; }
+    p { color: #cbd5e1; font-size: 1.25rem; line-height: 1.5; }
+    code { background: #0b1120; padding: 3px 8px; border-radius: 6px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <!--
+    REPLACE THIS ENTIRE FILE WITH YOUR SINGLE-FILE BANK index.html.
+    If you keep the WebView double-fire guard in your keydown listener,
+    MainActivity.dispatchKeyEvent and DOM keydown will never double-fire.
+  -->
+  <div class="slot">
+    <h1>BANK</h1>
+    <p>Replace <code>app/src/main/assets/index.html</code> with your single-file BANK game HTML before building the APK.</p>
+    <p id="lastKey">Bridge test: press any Fire TV remote key.</p>
+  </div>
+  <script>
+    window.fireTvKey = function (action) {
+      document.getElementById("lastKey").textContent = "Received action: " + action;
+    };
+
+    document.addEventListener("keydown", function (e) {
+      var key = e.key;
+      var code = e.keyCode || e.which;
+      var action = null;
+
+      if (key === "ArrowUp" || code === 38) action = "UP";
+      else if (key === "ArrowDown" || code === 40) action = "DOWN";
+      else if (key === "ArrowLeft" || code === 37) action = "LEFT";
+      else if (key === "ArrowRight" || code === 39) action = "RIGHT";
+      else if (key === "Enter" || code === 13) action = "SELECT";
+      else if (key === " " || code === 32 || key === "MediaPlayPause" || code === 179) action = "PLAY";
+      else if (key === "Escape" || key === "Backspace" || code === 27 || code === 8) action = "BACK";
+
+      if (!action) return;
+
+      // Double-fire guard: skip DOM keydown if Android native bridge handles remote keys
+      if (window.__FIRE_TV_NATIVE_BRIDGE__) return;
+      if (
+        window.__FIRE_TV_LAST_NATIVE_ACTION__ === action &&
+        Date.now() - (window.__FIRE_TV_LAST_NATIVE_TS__ || 0) < 150
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      window.fireTvKey(action);
+    });
+  </script>
+</body>
+</html>

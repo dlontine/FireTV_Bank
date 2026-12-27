@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- Deep navy background -->
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M0,0 L320,0 L320,180 L0,180 Z" />
+
+    <!-- Subtle elevated panel -->
+    <path
+        android:fillColor="#131E2E"
+        android:strokeColor="#F6C445"
+        android:strokeWidth="3"
+        android:pathData="M24,14 L296,14 C301.5,14 306,18.5 306,24 L306,156 C306,161.5 301.5,166 296,166 L24,166 C18.5,166 14,161.5 14,156 L14,24 C14,18.5 18.5,14 24,14 Z" />
+
+    <!-- Stylized die tile on left -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M44,58 L86,58 C91.5,58 96,62.5 96,68 L96,110 C96,115.5 91.5,120 86,120 L44,120 C38.5,120 34,115.5 34,110 L34,68 C34,62.5 38.5,58 44,58 Z" />
+
+    <!-- Five pips on die -->
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M50,74 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M80,74 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M65,89 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M50,104 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M80,104 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+
+    <!-- Letter B -->
+    <path
+        android:fillColor="#F6C445"
+        android:fillType="evenOdd"
+        android:pathData="M116,62 L138,62 C146,62 150,67 150,74 C150,80 147,84 142,86 C148,88 152,93 152,100 C152,108 146,114 138,114 L116,114 Z M126,71 L136,71 C139,71 141,73 141,76 C141,79 139,81 136,81 L126,81 Z M126,91 L137,91 C140,91 142,94 142,98 C142,102 140,105 137,105 L126,105 Z" />
+
+    <!-- Letter A -->
+    <path
+        android:fillColor="#F6C445"
+        android:fillType="evenOdd"
+        android:pathData="M174,62 L184,62 L198,114 L187,114 L184,102 L174,102 L171,114 L160,114 Z M179,75 L175.5,93 L182.5,93 Z" />
+
+    <!-- Letter N -->
+    <path
+        android:fillColor="#F6C445"
+        android:pathData="M206,62 L216,62 L232,94 L232,62 L242,62 L242,114 L232,114 L216,82 L216,114 L206,114 Z" />
+
+    <!-- Letter K -->
+    <path
+        android:fillColor="#F6C445"
+        android:pathData="M252,62 L262,62 L262,84 L276,62 L288,62 L272,87 L289,114 L277,114 L262,90 L262,114 L252,114 Z" />
+
+    <!-- Sky accent rule below wordmark -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M116,126 L286,126 L286,131 L116,131 Z" />
+
+</vector>
