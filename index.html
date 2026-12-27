@@ -2419,13 +2419,10 @@
 
       state.mode = "BANKING";
       state.bankOptions = active;
-      if (!state.players[state.rollerIndex].banked) {
-        state.bankSelected = new Set([state.rollerIndex]);
-        state.bankFocus = active.indexOf(state.rollerIndex);
-      } else {
-        state.bankSelected = new Set([active[0]]);
-        state.bankFocus = 0;
-      }
+      state.bankSelected = new Set();
+      state.bankFocus = !state.players[state.rollerIndex].banked
+        ? active.indexOf(state.rollerIndex)
+        : 0;
 
       bankModalTitle.textContent = "Bank " + state.pot.toLocaleString() + " Points";
       bankModalSub.textContent = "Toggle players with OK / Enter, then press Play or select Confirm";
