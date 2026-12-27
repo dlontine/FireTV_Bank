@@ -2,24 +2,36 @@ package com.example.banktv
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.EditText
+import android.widget.LinearLayout
+import org.json.JSONObject
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private var pageReady = false
+    private var activeTextDialog: AlertDialog? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +63,8 @@ class MainActivity : Activity() {
                 cacheMode = WebSettings.LOAD_NO_CACHE
             }
 
+            addJavascriptInterface(NativeTextBridge(), "FireTvNative")
+
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -69,6 +83,125 @@ class MainActivity : Activity() {
         setContentView(webView)
         hideSystemUi()
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private inner class NativeTextBridge {
+        @JavascriptInterface
+        fun openNativeTextInput(title: String, currentValue: String, maxLength: Int) {
+            runOnUiThread {
+                showNativeTextDialog(title, currentValue, maxLength)
+            }
+        }
+    }
+
+    private fun showNativeTextDialog(title: String, currentValue: String, maxLength: Int) {
+        activeTextDialog?.dismiss()
+        val limit = if (maxLength > 0) maxLength else 16
+        val dp = resources.displayMetrics.density
+        val padH = (24 * dp).toInt()
+        val padV = (12 * dp).toInt()
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padH, padV, padH, padV)
+        }
+
+        val editText = EditText(this).apply {
+            setText(currentValue)
+            hint = "Enter player name"
+            isSingleLine = true
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_CAP_WORDS or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            filters = arrayOf(InputFilter.LengthFilter(limit))
+            if (Regex("^Player \\d+$").matches(currentValue)) {
+                selectAll()
+            } else {
+                setSelection(currentValue.length)
+            }
+        }
+
+        container.addView(
+            editText,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+
+        var handled = false
+
+        fun hideKeyboardAndRestore() {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(editText.windowToken, 0)
+            hideSystemUi()
+            webView.requestFocus()
+        }
+
+        fun submit(value: String) {
+            if (handled) return
+            handled = true
+            hideKeyboardAndRestore()
+            activeTextDialog?.dismiss()
+            activeTextDialog = null
+            val quoted = JSONObject.quote(value)
+            webView.evaluateJavascript(
+                "if (typeof window.fireTvNameResult === 'function') { window.fireTvNameResult($quoted); }",
+                null
+            )
+        }
+
+        fun cancel() {
+            if (handled) return
+            handled = true
+            hideKeyboardAndRestore()
+            activeTextDialog = null
+            webView.evaluateJavascript(
+                "if (typeof window.fireTvNameCancel === 'function') { window.fireTvNameCancel(); }",
+                null
+            )
+        }
+
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(title)
+            .setView(container)
+            .setPositiveButton("Save") { _, _ ->
+                submit(editText.text?.toString() ?: "")
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                cancel()
+            }
+            .setOnCancelListener {
+                cancel()
+            }
+            .create()
+
+        editText.setOnEditorActionListener { _, actionId, event ->
+            val isDone = actionId == EditorInfo.IME_ACTION_DONE ||
+                actionId == EditorInfo.IME_ACTION_GO ||
+                actionId == EditorInfo.IME_ACTION_NEXT ||
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+            if (isDone) {
+                submit(editText.text?.toString() ?: "")
+                true
+            } else {
+                false
+            }
+        }
+
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        activeTextDialog = dialog
+        dialog.show()
+
+        editText.postDelayed({
+            if (!isFinishing && dialog.isShowing) {
+                editText.requestFocus()
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+            }
+        }, 120)
     }
 
     private fun injectNativeBridgeFlag(view: WebView?) {
@@ -157,6 +290,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        activeTextDialog?.dismiss()
+        activeTextDialog = null
         webView.stopLoading()
         webView.destroy()
         super.onDestroy()
